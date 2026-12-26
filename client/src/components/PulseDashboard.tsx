@@ -368,14 +368,23 @@ export function PulseDashboard({
             <Bell size={15} />
           </button>
 
-          <button
-            type="button"
-            className="pulse-avatar-btn"
-            onClick={onOpenAuth}
-            title={currentUser ? `Signed in as ${currentUser.email}` : 'Sign in'}
-          >
-            {avatarInitial}
-          </button>
+          {currentUser ? (
+            <span
+              className="pulse-avatar-btn pulse-avatar-btn--signed-in"
+              title={`Signed in as ${currentUser.email}`}
+            >
+              {avatarInitial}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="pulse-avatar-btn"
+              onClick={onOpenAuth}
+              aria-label="Sign in"
+            >
+              {avatarInitial}
+            </button>
+          )}
         </div>
       </div>
 

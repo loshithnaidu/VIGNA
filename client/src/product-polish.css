@@ -218,3 +218,9 @@
 @media (max-height: 520px) {
   .canvas-start { padding-block: 58px 20px; }
 }
+.pulse-avatar-btn.pulse-avatar-btn--signed-in {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: default;
+}

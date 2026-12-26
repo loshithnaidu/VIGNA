@@ -1,8 +1,11 @@
 # VIGNA Automation
 
+[![CI](https://github.com/loshithnaidu/VIGNA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/loshithnaidu/VIGNA/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **VIGNA Automation** is an AI-first workflow automation platform that transforms plain-English instructions into structured, executable node-based workflows.
 
-Its configurable AI architecture offers three model modes — **VIGNA Core, VIGNA Nano, and VIGNA Pro** — supporting local Ollama models and hosted OpenRouter and Groq endpoints. Automatic provider failover and rule-based fallback help maintain workflow generation availability when AI services are unreachable.
+Build and connect steps on a visual canvas, follow their status as workflows run, and inspect results when a step fails. VIGNA can use local Ollama models or configured hosted AI providers to help build and troubleshoot workflows.
 
 VIGNA combines AI-powered workflow generation with an intelligent copilot, real-time execution monitoring, and human-in-the-loop controls.
 
@@ -28,13 +31,15 @@ VIGNA combines AI-powered workflow generation with an intelligent copilot, real-
 
 ### Local Development
 
+Install Node.js 24 or later. Create the local configuration file from [.env.example](.env.example) before starting the app.
+
 ```bash
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-- Client dev server: `http://localhost:5173`
+- Client dev server: `http://localhost:4173` by default. Use the URL printed by Vite if that port is occupied.
 - API server: `http://localhost:3001`
 
 Health check: `GET /api/health`. Readiness (verifies the database): `GET /api/ready`.
@@ -54,7 +59,7 @@ docker compose up --build
 
 In production, set both `AUTH_SECRET` (session signing) and `MASTER_KEY` (encryption at rest for stored credentials). The server refuses to start when `NODE_ENV=production` and either secret is missing, so tokens and stored credentials never fall back to a development key.
 
-VIGNA is free and open source: there are no plans, quotas, billing endpoints or paid tiers to configure.
+VIGNA is open source under the [MIT License](LICENSE). Hosted AI providers may charge for requests made with your keys.
 
 ## Third-Party Trademarks
 
@@ -65,8 +70,12 @@ Configure AI providers in `.env` (see `.env.example`). `NVIDIA_API_KEY` is the p
 ## Testing & Verification
 
 - All three workspaces (`shared`, `server`, and `client`) build successfully.
-- 82 automated tests pass: 78 server tests across 29 suites (tenant isolation, cross-tenant route matrix, credential-injection scoping, CORS allowlist and security headers, legacy-schema migration regression, secret vaulting, per-user plugins, webhook signing and replay protection, SSRF guard, AI budgets, sandbox limits, session revocation and auth throttling, password reset and email verification, TOTP MFA, workspace credentials, idempotent runs and dead-letter retry, failure notifications, retention/backups, loop merge aggregation, cancellation, token expiry, execution safety) and 4 client API tests.
+- `npm test` runs the server and client Vitest suites. Playwright browser tests run separately with `npx playwright test --config client/playwright.config.ts` after installing Playwright browsers and starting VIGNA on the configured test URL.
 - CI runs `npm ci`, `npm run build` and `npm test` on every push (`.github/workflows/ci.yml`).
+
+## Feedback and Contributions
+
+Use [GitHub Issues](https://github.com/loshithnaidu/VIGNA/issues) to suggest a feature or report a bug. For bug reports, include the steps to reproduce the issue, the expected behavior, and any error messages with credentials removed. For code contributions, run `npm run build` and `npm test` before opening a pull request.
 
 ## Maintenance
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Bell, BrainCircuit, LayoutTemplate, Play, Plus, Search, Sparkles } from 'lucide-react';
 import type { Execution, PluginDefinition, User, Workflow } from '@automate/shared';
 import { api } from '../api';
@@ -277,6 +277,7 @@ export function PulseDashboard({
   });
   const firstName = currentUser?.name?.split(' ')[0] || 'Builder';
   const avatarInitial = (firstName[0] || 'V').toUpperCase();
+  const profileDialog = useRef<HTMLDialogElement>(null);
 
   const gaugeRadius = 56;
   const gaugeCirc = Math.PI * gaugeRadius;
@@ -369,12 +370,29 @@ export function PulseDashboard({
           </button>
 
           {currentUser ? (
-            <span
+            <>
+            <button
+              type="button"
               className="pulse-avatar-btn pulse-avatar-btn--signed-in"
-              title={`Signed in as ${currentUser.email}`}
+              aria-label="View profile"
+              aria-haspopup="dialog"
+              onClick={() => profileDialog.current?.showModal()}
             >
               {avatarInitial}
-            </span>
+            </button>
+            <dialog ref={profileDialog} className="pulse-profile" aria-labelledby="pulse-profile-title">
+              <h2 id="pulse-profile-title">Your profile</h2>
+              <dl>
+                <dt>Name</dt>
+                <dd>{currentUser.name || 'No name set'}</dd>
+                <dt>Email</dt>
+                <dd>{currentUser.email}</dd>
+              </dl>
+              <form method="dialog">
+                <button type="submit" className="btn">Close</button>
+              </form>
+            </dialog>
+            </>
           ) : (
             <button
               type="button"

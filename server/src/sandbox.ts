@@ -24,6 +24,11 @@ const MAX_TIMEOUT_MS = 10_000;
  */
 export type SandboxBackend = 'remote' | 'docker' | 'process';
 
+function sandboxRunnerUrl(env: NodeJS.ProcessEnv = process.env): string {
+  const baseUrl = env.VIGNA_SANDBOX_SERVICE_URL?.trim() || env.SANDBOX_RUNNER_URL?.trim() || '';
+  return baseUrl.replace(/\/+$/, '');
+}
+
 function normalizeBackend(value: string | undefined): SandboxBackend | undefined {
   const normalized = (value ?? '').trim().toLowerCase();
   if (normalized === 'remote') return 'remote';
@@ -34,14 +39,14 @@ function normalizeBackend(value: string | undefined): SandboxBackend | undefined
 
 /**
  * The backend that will actually run tenant code. Production defaults to
- * `remote` if `SANDBOX_RUNNER_URL` is configured, else `docker`. Development
+ * `remote` if a runner URL is configured, else `docker`. Development
  * defaults to `process` (QuickJS Wasm in a stripped-env child process).
  */
 export function sandboxBackend(env: NodeJS.ProcessEnv = process.env): SandboxBackend {
   const explicit = normalizeBackend(env.SANDBOX_BACKEND);
   if (explicit) return explicit;
   if (env.NODE_ENV === 'production') {
-    return env.SANDBOX_RUNNER_URL?.trim() ? 'remote' : 'docker';
+    return sandboxRunnerUrl(env) ? 'remote' : 'docker';
   }
   return 'process';
 }
@@ -308,7 +313,7 @@ async function runRemoteWorker(
   timeoutMs: number,
   signal?: AbortSignal
 ): Promise<unknown> {
-  const runnerUrl = (process.env.SANDBOX_RUNNER_URL ?? '').trim().replace(/\/+$/, '');
+  const runnerUrl = sandboxRunnerUrl();
   if (!runnerUrl) {
     throw new Error('SANDBOX_RUNNER_URL must be configured when SANDBOX_BACKEND=remote');
   }
@@ -523,7 +528,7 @@ export async function probeSandboxBackend(
     };
   }
   if (backend === 'remote') {
-    const runnerUrl = (env.SANDBOX_RUNNER_URL ?? '').trim().replace(/\/+$/, '');
+    const runnerUrl = sandboxRunnerUrl(env);
     if (!runnerUrl) {
       return { backend, available: false, detail: 'SANDBOX_RUNNER_URL is not configured' };
     }

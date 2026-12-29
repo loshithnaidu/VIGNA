@@ -13,6 +13,29 @@ run_cmd() {
   fi
 }
 
+case "${1:-}" in
+  --vercel-preview)
+    if [ "${VIGNA_VERCEL_ALLOW_EPHEMERAL:-}" != "true" ]; then
+      echo "[VIGNA] Vercel preview requires VIGNA_VERCEL_ALLOW_EPHEMERAL=true. SQLite data is temporary." >&2
+      exit 1
+    fi
+    if [ -z "${VIGNA_SANDBOX_SERVICE_URL:-}" ] || [ -z "${SANDBOX_RUNNER_SECRET:-}" ]; then
+      echo "[VIGNA] Vercel preview requires the sandbox binding and SANDBOX_RUNNER_SECRET." >&2
+      exit 1
+    fi
+    export SANDBOX_BACKEND=remote
+    export PORT="${PORT:-80}"
+    DATA_DIR="$(mktemp -d /tmp/vigna.XXXXXX)"
+    export DATA_DIR
+    if [ "$(id -u)" = "0" ]; then chown vigna:vigna "$DATA_DIR"; fi
+    run_cmd node server/dist/index.js
+    ;;
+  --vercel-sandbox)
+    export PORT="${PORT:-80}"
+    run_cmd node server/dist/sandboxRunnerServer.js
+    ;;
+esac
+
 # When SKIP_OLLAMA_WAIT is true (e.g. sandbox-runner service), start the
 # provided command directly without waiting for Ollama. The sandbox-runner
 # does not need the application data directory.
@@ -33,6 +56,7 @@ curl -sf -X POST "$OLLAMA_URL/api/pull" \
   -d "{\"name\": \"$MODEL\"}" > /dev/null
 
 echo "[VIGNA] Pull complete. Starting VIGNA server as non-root user..."
+export VIGNA_OLLAMA_BASE_URL="$OLLAMA_URL"
 mkdir -p "${DATA_DIR:-/app/data}"
 chown -R vigna:vigna "${DATA_DIR:-/app/data}"
 run_cmd node server/dist/index.js
